@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kodigo — Dashboards</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #F2F1ED;
+  --border:    #E3E1DA;
+  --orange:    #F4631E;
+  --teal:      #2EC4A0;
+  --purple:    #2D1B6E;
+  --txt:       #1C1B18;
+  --txt3:      #A9A79F;
+  --card-grad: linear-gradient(135deg, #0D1B4B 0%, #1a1060 50%, #2D1B6E 100%);
+  --accent-grad: linear-gradient(to right, #2D1B6E, #ffffff);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  padding: 52px 32px 80px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { height: 32px; width: auto; display: block; }
+
+h1 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: var(--txt);
+}
+
+.total {
+  font-size: .76rem;
+  color: var(--txt3);
+  font-weight: 500;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 4px 12px;
+}
+
+/* ── Divider morado → blanco ── */
+.divider {
+  height: 3px;
+  background: var(--accent-grad);
+  border-radius: 2px;
+  margin: 20px 0 30px;
+}
+
+/* ── Buscador ── */
+.search-wrap { position: relative; margin-bottom: 16px; }
+
+.search-wrap svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--txt3);
+  pointer-events: none;
+}
+
+#buscar {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--txt);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .875rem;
+  padding: 12px 14px 12px 40px;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+}
+
+#buscar:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(45,27,110,0.1);
+}
+
+#buscar::placeholder { color: var(--txt3); }
+
+/* ── Lista ── */
+#lista { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Card ── */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 22px;
+  background: var(--card-grad);
+  border-radius: 16px;
+  text-decoration: none;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(13,27,75,0.25);
+  transition: box-shadow .2s, transform .2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.item::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, rgba(46,196,160,0.18), transparent 70%);
+  pointer-events: none;
+}
+
+.item:hover {
+  box-shadow: 0 8px 32px rgba(13,27,75,0.38);
+  transform: translateY(-2px);
+}
+
+/* Info */
+.item-info { flex: 1; min-width: 0; }
+
+.item-name {
+  font-size: .95rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 5px;
+}
+
+.item-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
+.item-meta-piece {
+  font-size: .76rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
+}
+
+.item-meta-sep {
+  width: 1px;
+  height: 11px;
+  background: rgba(255,255,255,0.2);
+  margin: 0 10px;
+  flex-shrink: 0;
+}
+
+/* Badge */
+.badge {
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 100px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+.badge-live   { color: var(--teal);   border-color: rgba(46,196,160,0.5);  background: rgba(46,196,160,0.12); }
+.badge-review { color: var(--orange); border-color: rgba(244,99,30,0.5);   background: rgba(244,99,30,0.12); }
+.badge-draft  { color: rgba(255,255,255,0.4); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.05); }
+
+/* Botón outline teal */
+.item-btn {
+  flex-shrink: 0;
+  padding: 11px 22px;
+  border-radius: 100px;
+  border: 2px solid var(--teal);
+  color: var(--teal);
+  background: transparent;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: .82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: background .2s, color .2s, box-shadow .2s;
+}
+
+.item:hover .item-btn {
+  background: var(--teal);
+  color: #fff;
+  box-shadow: 0 0 18px rgba(46,196,160,0.4);
+}
+
+/* ── Sin resultados ── */
+.empty {
+  text-align: center;
+  padding: 60px 0;
+  color: var(--txt3);
+  font-size: .85rem;
+  display: none;
+}
+
+/* ── Footer ── */
+.foot {
+  margin-top: 44px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: .72rem;
+  color: var(--txt3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.foot code {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: .68rem;
+  color: var(--purple);
+}
+
+/* Swatch morado → blanco */
+.foot-swatch {
+  height: 6px;
+  width: 44px;
+  border-radius: 100px;
+  background: var(--accent-grad);
+}
+
+@media (max-width: 580px) {
+  .item { flex-wrap: wrap; }
+  .item-btn { width: 100%; text-align: center; }
+  body { padding: 32px 18px 60px; }
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="brand">
+    <img src="./logoKodigo.png" alt="Kodigo">
+    <h1>Dashboards</h1>
+  </div>
+  <span class="total" id="total"></span>
+</div>
+
+<div class="divider"></div>
+
+<div class="search-wrap">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+  </svg>
+  <input id="buscar" type="text" placeholder="Buscar dashboard…" oninput="filtrar()" autocomplete="off">
+</div>
+
+<div id="lista"></div>
+<div class="empty" id="empty">Sin resultados para esa búsqueda.</div>
+
+<footer class="foot">
+  <!-- <span>Uso interno Kodigo · Agrega dashboards en <code>DASHBOARDS</code></span>-->
+  <div class="foot-swatch"></div>
+</footer>
+
+<script>
+/*
+ * ─────────────────────────────────────────────
+ *  AGREGA TUS DASHBOARDS AQUÍ
+ *  Campos:
+ *    nombre    → nombre que aparece en la card
+ *    archivo   → ruta relativa al HTML (misma carpeta)
+ *    subtitulo → descripción corta debajo del nombre
+ *    estado    → "live" | "review" | "draft"
+ * ─────────────────────────────────────────────
+ */
+const DASHBOARDS = [
+  {
+    nombre:    "Bootcamp Impact Report April",
+    archivo:   "dashboard01.html",
+    subtitulo: "Impacto educativo por empresa aliada",
+    estado:    "live"
+  },
+  
+  {
+    nombre:    "Bootcamp Impact Report May",
+    archivo:   "dashboard01.html",
+    subtitulo: "Impacto educativo por empresa aliada",
+    estado:    "live"
+  },
+  
+];
+
+const lista = document.getElementById('lista');
+const empty = document.getElementById('empty');
+const ESTADO_LABELS = { live: '● Live', review: 'Revisión', draft: 'Borrador' };
+
+function render(items) {
+  lista.innerHTML = items.map(d => `
+    <a class="item" href="${d.archivo}" target="_blank">
+      <div class="item-info">
+        <div class="item-name">${d.nombre}</div>
+        <div class="item-meta">
+          <span class="item-meta-piece">${d.subtitulo}</span>
+          <div class="item-meta-sep"></div>
+          <span class="badge badge-${d.estado}">${ESTADO_LABELS[d.estado] || d.estado}</span>
+        </div>
+      </div>
+      <div class="item-btn">Ver dashboard →</div>
+    </a>
+  `).join('');
+  empty.style.display = items.length ? 'none' : 'block';
+}
+
+function filtrar() {
+  const q = document.getElementById('buscar').value.toLowerCase().trim();
+  const filtrados = q
+    ? DASHBOARDS.filter(d =>
+        d.nombre.toLowerCase().includes(q) ||
+        d.archivo.toLowerCase().includes(q) ||
+        d.subtitulo.toLowerCase().includes(q)
+      )
+    : DASHBOARDS;
+  render(filtrados);
+}
+
+document.getElementById('total').textContent =
+  `${DASHBOARDS.length} dashboard${DASHBOARDS.length !== 1 ? 's' : ''}`;
+
+render(DASHBOARDS);
+</script>
+</body>
+</html>

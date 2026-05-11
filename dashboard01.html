@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Kodigo — Bootcamp Impact Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#05010A;--card:rgba(255,255,255,0.04);--border:rgba(168,85,247,0.18);--p1:#6A00FF;--p2:#A855F7;--p3:#C084FC;--txt:#FFFFFF;--txt2:#A1A1AA;--txt3:#6b6b7b;--glow:rgba(168,85,247,0.25);--green:#22c55e;--yellow:#eab308;--red:#ef4444;--orange:#f97316;--blue:#3b82f6}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden}
+a{text-decoration:none}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 36px;border-bottom:1px solid var(--border);background:rgba(13,8,24,0.85);backdrop-filter:blur(24px);position:sticky;top:0;z-index:200;gap:12px;flex-wrap:wrap}
+.logo-txt{font-family:'Poppins',sans-serif;font-weight:800;font-size:1.35rem;color:#fff;letter-spacing:-0.5px}
+.hdr-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sel{background:rgba(255,255,255,0.05);border:1px solid var(--border);color:#fff;padding:9px 36px 9px 14px;border-radius:12px;font-size:.8rem;font-family:'Inter',sans-serif;cursor:pointer;outline:none;appearance:none;min-width:220px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23A855F7' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.sel:focus{border-color:var(--p2);box-shadow:0 0 0 3px var(--glow)}
+.sel option{background:#160d2a}
+.exp-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.35);color:var(--p3);padding:9px 15px;border-radius:12px;font-size:.78rem;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .3s;white-space:nowrap}
+.exp-btn:hover{background:rgba(168,85,247,.26);box-shadow:0 0 16px var(--glow);transform:translateY(-1px)}
+.exp-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.hero{padding:52px 36px 32px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.12);border:1px solid rgba(168,85,247,.3);color:var(--p3);padding:5px 16px;border-radius:100px;font-size:.72rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:18px}
+.badge::before{content:'';width:6px;height:6px;background:var(--p2);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+.hero-title{font-family:'Poppins',sans-serif;font-weight:900;font-size:clamp(2.2rem,5vw,3.8rem);line-height:1.08;letter-spacing:-1.5px;margin-bottom:12px}
+.grd{background:linear-gradient(135deg,#fff 0%,var(--p3) 40%,var(--p1) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{color:var(--txt2);font-size:.95rem;max-width:520px;margin:0 auto;line-height:1.7}
+/* ── Highlight strip ── */
+.hl-wrap{padding:0 36px 24px}
+.hl-box{background:rgba(168,85,247,.06);border:1px solid rgba(168,85,247,.28);border-radius:20px;padding:20px 26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.hl-title{font-family:'Poppins',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--p3);margin-bottom:4px}
+.hl-chips{display:flex;flex-wrap:wrap;gap:10px;flex:1}
+.hl-chip{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:12px;font-size:.78rem;font-weight:600;border:1px solid}
+.hl-chip-green{background:rgba(34,197,94,.1);border-color:rgba(34,197,94,.35);color:#22c55e}
+.hl-chip-yellow{background:rgba(234,179,8,.1);border-color:rgba(234,179,8,.35);color:#eab308}
+.hl-chip-red{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.35);color:#ef4444}
+.hl-chip-blue{background:rgba(59,130,246,.1);border-color:rgba(59,130,246,.35);color:#3b82f6}
+.hl-chip-purple{background:rgba(168,85,247,.12);border-color:rgba(168,85,247,.4);color:var(--p3)}
+.hl-summary{font-size:.82rem;line-height:1.65;color:rgba(255,255,255,.8);flex:2;min-width:220px}
+.hl-summary strong{color:#fff}
+/* ── KPIs ── */
+.kpi-row{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;padding:0 36px 28px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px 20px;position:relative;overflow:hidden;transition:all .3s}
+.kpi::after{content:'';position:absolute;top:-60px;right:-60px;width:120px;height:120px;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none;opacity:0;transition:opacity .3s}
+.kpi:hover::after{opacity:1}
+.kpi:hover{border-color:rgba(168,85,247,.45);box-shadow:0 6px 28px rgba(106,0,255,.18);transform:translateY(-2px)}
+.kpi-ico{font-size:1.3rem;margin-bottom:10px}
+.kpi-val{font-family:'Poppins',sans-serif;font-size:2.1rem;font-weight:800;line-height:1;margin-bottom:5px;background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.kpi-lbl{color:var(--txt2);font-size:.75rem;font-weight:500;text-transform:uppercase;letter-spacing:1px}
+.kpi-sub{font-size:.72rem;color:var(--green);margin-top:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 36px 18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px;transition:all .3s}
+.card:hover{border-color:rgba(168,85,247,.35);box-shadow:0 6px 32px rgba(106,0,255,.12)}
+.ctitle{font-family:'Poppins',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:.4px;margin-bottom:3px;text-transform:uppercase}
+.csub{color:var(--txt2);font-size:.75rem;margin-bottom:22px;line-height:1.4}
+.cbox{position:relative;height:260px}
+/* NPS global */
+.nps-big{text-align:center;margin-bottom:22px}
+.nps-num{font-family:'Poppins',sans-serif;font-size:3.8rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--p2),var(--p1));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nps-lbl{color:var(--txt2);font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.nps-rows{display:flex;flex-direction:column;gap:14px}
+.nps-row{display:flex;align-items:center;gap:10px}
+.nps-rl{width:88px;font-size:.76rem;color:var(--txt2);text-align:right}
+.nps-track{flex:1;height:9px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden}
+.nps-fill{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.nps-pct{width:36px;font-size:.76rem;font-weight:600}
+.nps-cnt{text-align:right;font-size:.68rem;color:var(--txt3);margin-top:-10px;padding-right:36px}
+/* NPS company view */
+.niko-wrap{display:flex;flex-direction:column;gap:18px}
+.niko-score-block{text-align:center;padding:20px 0 10px}
+.niko-big{font-family:'Poppins',sans-serif;font-size:4.2rem;font-weight:900;line-height:1}
+.niko-lbl{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;margin-top:4px;color:var(--txt2)}
+.niko-bar-wrap{display:flex;flex-direction:column;gap:6px}
+.niko-bar-track{height:12px;background:rgba(255,255,255,.07);border-radius:100px;overflow:hidden;width:100%}
+.niko-bar-fill{height:100%;border-radius:100px;transition:width 1.2s cubic-bezier(.16,1,.3,1)}
+.niko-range{display:flex;justify-content:space-between;font-size:.68rem;color:var(--txt3)}
+.niko-open{text-align:center;padding:24px 16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.niko-open-ico{font-size:2.4rem}
+.niko-open-title{font-family:'Poppins',sans-serif;font-size:1.3rem;font-weight:800;color:var(--p3)}
+.niko-open-sub{font-size:.8rem;color:var(--txt2);line-height:1.6;max-width:260px}
+/* insight */
+.insight{background:linear-gradient(135deg,rgba(106,0,255,.18),rgba(168,85,247,.08));border:1px solid rgba(168,85,247,.4);border-radius:20px;padding:30px;position:relative;overflow:hidden;display:flex;flex-direction:row;align-items:center;gap:40px;flex-wrap:wrap}
+.insight::before{content:'';position:absolute;top:-60px;right:-60px;width:160px;height:160px;background:radial-gradient(circle,rgba(168,85,247,.28),transparent 70%);pointer-events:none}
+.ins-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.18);border:1px solid rgba(168,85,247,.35);color:var(--p3);padding:4px 12px;border-radius:100px;font-size:.68rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;width:fit-content}
+.ins-big{font-family:'Poppins',sans-serif;font-size:3.4rem;font-weight:900;line-height:1;background:linear-gradient(135deg,#fff,var(--p2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ins-txt{font-size:.88rem;line-height:1.7;color:rgba(255,255,255,.88)}
+.ins-hl{color:var(--p3);font-weight:700}
+.ins-cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;padding:12px 22px;border-radius:12px;font-size:.82rem;font-weight:700;transition:all .3s;width:fit-content;margin-top:4px}
+.ins-cta:hover{box-shadow:0 0 28px var(--glow);transform:translateY(-2px)}
+.footer{text-align:center;padding:28px;border-top:1px solid var(--border);color:var(--txt3);font-size:.78rem}
+.footer a{color:var(--p2)}
+@media(max-width:1100px){.kpi-row{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.kpi-row{grid-template-columns:1fr 1fr}.hdr{padding:14px 18px}.hero{padding:32px 18px 20px}.kpi-row,.grid2,.hl-wrap{padding:0 18px 18px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="dash">
+<header class="hdr">
+  <a href="https://kodigo.org" target="_blank"><span class="logo-txt">kodigo.org</span></a>
+  <div class="hdr-right">
+    <select class="sel" id="cFilter" onchange="refresh()"><option value="all">🏢 Todas las empresas</option></select>
+    <button class="exp-btn" onclick="doExport('png')" id="btnPng">⬇ PNG</button>
+    <button class="exp-btn" onclick="doExport('pdf')" id="btnPdf">⬇ PDF</button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="badge">Analytics Dashboard · Bootcamp Insights</div>
+  <h1 class="hero-title"><span class="grd">BOOTCAMP</span><br>IMPACT REPORT</h1>
+  <p class="hero-sub">Visualización del impacto educativo de Kodigo para empresas aliadas.</p>
+</section>
+
+<!-- Highlight strip -->
+<div class="hl-wrap">
+  <div class="hl-box" id="hlBox"></div>
+</div>
+
+<div class="kpi-row">
+  <div class="kpi"><div class="kpi-ico">👥</div><div class="kpi-val" id="kTotal">—</div><div class="kpi-lbl">Total Participantes</div><div class="kpi-sub" id="kEmpresas">—</div></div>
+  <div class="kpi"><div class="kpi-ico">🗂️</div><div class="kpi-val" id="kBoots">—</div><div class="kpi-lbl">Bootcamps</div><div class="kpi-sub" id="kBootsSub">↑ Programas activos</div></div>
+  <div class="kpi"><div class="kpi-ico">📈</div><div class="kpi-val" id="kProg">—</div><div class="kpi-lbl">Progreso Promedio</div><div class="kpi-sub">↑ Avance del programa</div></div>
+  <div class="kpi"><div class="kpi-ico">⭐</div><div class="kpi-val" id="kScore">—</div><div class="kpi-lbl">Nota Promedio</div><div class="kpi-sub">↑ Calidad de aprendizaje</div></div>
+  <div class="kpi"><div class="kpi-ico">🎯</div><div class="kpi-val" id="kAtt">—</div><div class="kpi-lbl">Asistencia Promedio</div><div class="kpi-sub">↑ Compromiso estudiantil</div></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ctitle">📊 Distribución de Progreso</div>
+    <div class="csub">Avance del bootcamp por empresa · Segmentado por nivel de progreso</div>
+    <div class="cbox"><canvas id="cDonut"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="ctitle">🎯 Distribución de Notas Promedio</div>
+    <div class="csub">Rango de calificaciones por empresa · Calidad y consistencia del aprendizaje</div>
+    <div class="cbox"><canvas id="cHist"></canvas></div>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <div class="ctitle">🎯 Asistencia vs. Progreso</div>
+    <div class="csub">Relación entre asistencia y avance del programa · Por empresa</div>
+    <div class="cbox"><canvas id="cScatter"></canvas></div>
+  </div>
+  <div class="card" id="npsCard">
+    <div class="ctitle">😊 Satisfacción Estudiantil (NPS)</div>
+    <div class="csub" id="npsCardSub">Net Promoter Score Global Kodigo · 2025</div>
+    <div id="npsBody"></div>
+  </div>
+</div>
+
+<div style="padding:0 36px 36px">
+  <div class="insight">
+    <div style="flex:1;min-width:220px;display:flex;flex-direction:column;gap:16px">
+      <div class="ins-badge">✦ Key Insight</div>
+      <div class="ins-big" id="insImp">—</div>
+    </div>
+    <div style="flex:2;min-width:260px;display:flex;flex-direction:column;gap:14px">
+      <div class="ins-txt" id="insTxt"></div>
+      <a href="https://kodigo.org" target="_blank" class="ins-cta">Escala tu equipo con Kodigo →</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">Powered by <a href="https://kodigo.org" target="_blank">Kodigo — Academia de Tecnología Creativa</a> &nbsp;·&nbsp; Impact Dashboard 2025</footer>
+</div>
+
+<script>
+const BOOTS={
+  "MINEDUCYT":1,"TIGO":6,"Pagadito":2,"Teleperformance":4,"AES":4,"MINSAL":6,
+  "Banco Azul":5,"Banco Atlántida":6,"Syntepro":6,"ANDA":5,"BAC":6,"N1co":4,
+  "GBM":4,"The Office Gurus":6,"Vidri":1,"Integral":5,"Construmarket":1,"Freund":1,
+  "Impressa Repuestos":4,"ASESUISA":7,"Banco Cuscatlan":3,"Excelergy":2,"Foundever":4,
+  "Meliora":6,"CUBO":5,"Banco Agrícola":5,"Outsourcing Services International":2,
+  "Telus Digital":4,"Applaudo":4,"Digicel":4,"EDESAL":2,"Aeroman":3,
+  "Aldeas Infantiles SOS":2,"INABVE":4,"ABANK":2,"Ancalmo":4,
+  "Inversiones Morazán S.A. DE C.V.":3,"PBS":2,"Compañía Azucarera Salvadoreña":2,
+  "DGPC":3,"FUSAL":3,"Movistar":3,"COMISION NACIONAL DE LA MICRO Y PEQUEÑA EMPRESA":1,
+  "Magna SV":1,"Super Repuestos":2,"Ábaco Financial":2,"JOMI":2,
+  "LLAO LLAO EL SALVADOR, S.A DE CV":2,"Aeropost":3,"Cikume Software":3,"PYRUS":4,
+  "Propi Tech":2,"Unicomer":3,"Universidad de Oriente":3,"Assa":2,"C. Imberton":3,
+  "DINAC":2,"ITProject41":2,"La Factoría Ciudadana":1,"Legalitika":1,
+  "Lotería Nacional de Beneficencia":1,"RGD FOOD SERVICES, S.A DE CV":1,"Tecniseguros":3,
+  "Tek-Experts":3,"AFP Crecer":2,"BELCORP EL SALVADOR S.A DE C.V":2,"Bocadeli":2,
+  "CAJA DE CREDITO DE ZACATECOLUCA":1,"CBC":1,"ConTextos":2,"GPS Tecnología":1,
+  "Procuraduria General de la Republica":2,"Teletón":1,"UCA":2,"UNIMER":2,
+  "Universidad Dr. José Matías Delgado":1,"World Vision El Salvador":1,"ASA":1,
+  "Aeromantenimiento SA":2,"Alcaldia Municipal de La Libertad Oeste":2,"CENTA":2,
+  "Comersal":3,"DIANA":2,"Grupo CASSA":1,"KEY institute":2,"Novex":1,"Publimovil":2,
+  "Óptima Consultores":3,"Coderland":3,"DISAGRO":1,"Fruto Infinito":2,"Grupo Paill":2,
+  "Grupo Roble":1,"ITCHA-ÁGAPE":1,"Innowatt Energy":2,"MC Logística":1,"Oportunidades":2,
+  "PROSEGUR":2,"RIA":2,"Seguros Protege":1,"Vitrinea":2,"ACODES SA de CV":1,
+  "AFP Confia":1,"AMP":1,"ARCH LATAM":1,"AVENCOR SA DE CV":1,"Almacenes Siman":1,
+  "American College":1,"Asociación Escuela Americana":0,"Atento":1,
+  "Autoridad de Aviación Civil":1,"Banco Davivienda":1,"CEK de Centroamérica":1,
+  "Caja de Credito de Concepcion Batres":1,"Chivo SA de CV":1,
+  "Cognizant El Salvador, SA de CV":1,"Colegio Don Bosco":1,
+  "Comercializadora Interamericana S.A. de C.V.":1,"Corporaciòn de la Pasion":1,
+  "CrediTmax":1,"Crowley":1,"Dynamic Answering Services S.A. de C.V.":1,
+  "EMKT Company":1,"EPA":1,"ESFE/AGAPE":1,"Echo Technologies":1,"Ethnix group":1,
+  "FEDEMICRO SA DE CV":1,"Federación Luterana Mundial":1,"Fusades":1,"Grupo Ternova":1,
+  "INDUSTRIAS LAFORD, S.A. DE C.V.":1,"INNOVACIONES VETERINARIAS SA DE CV":1,"Jobbi":1,
+  "LABORATORIOS S Y M SA DE CV":1,"La Constancia":1,"Leal":1,"MAPFRE":1,"MINED":1,
+  "MONIFAI":1,"OE System":1,"ONG - Servicio Social Pasionista SSPAS":1,
+  "ORION, S.A. de C.V.":1,"PRODUCTOS ATLAS":1,"PROINELCA LATAM":1,
+  "Plastico Industriales":1,"Project Management de Centroamérica S.A. de C.V.":1,
+  "RIVERA HARROUCH SA DE CV":1,"RNPN":1,"RSM":1,
+  "Secretaría de Cultura de San Salvador":1,"Servicios financieros S.A. de C.V.":1,
+  "Soluciones Integrales y Consultoría":1,"Superintendencia de Regulación Sanitaria":1,
+  "Sys Logística":1,"TRANSMARES SA DE CV":1,"UFG":1,"UNAB":1,
+  "Universidad Francisco Gavidia":1,"Universidad Modular Abierta":1,
+  "VALDEZ S.A DE S.V":1,"VEO":1
+};
+
+const DATA=[
+  {e:"MINEDUCYT",p:200,prog:51.2,g:8.69,att:88.9,nps:null},
+  {e:"TIGO",p:74,prog:73.5,g:6.84,att:61.6,nps:48.43},
+  {e:"Pagadito",p:34,prog:69.3,g:9.28,att:42.0,nps:50.00},
+  {e:"Teleperformance",p:34,prog:66.0,g:6.49,att:9.1,nps:43.66},
+  {e:"AES",p:32,prog:65.8,g:6.54,att:81.3,nps:31.14},
+  {e:"MINSAL",p:28,prog:80.7,g:7.01,att:80.3,nps:42.75},
+  {e:"Banco Azul",p:22,prog:56.5,g:5.21,att:71.8,nps:46.00},
+  {e:"Banco Atlántida",p:21,prog:68.8,g:6.16,att:49.0,nps:58.62},
+  {e:"Syntepro",p:21,prog:51.8,g:4.88,att:52.0,nps:49.29},
+  {e:"ANDA",p:20,prog:58.7,g:5.36,att:65.2,nps:59.27},
+  {e:"BAC",p:20,prog:82.4,g:7.75,att:71.4,nps:49.17},
+  {e:"N1co",p:20,prog:32.6,g:3.67,att:61.3,nps:59.15},
+  {e:"GBM",p:19,prog:63.6,g:6.03,att:75.1,nps:63.63},
+  {e:"The Office Gurus",p:19,prog:73.9,g:7.14,att:60.5,nps:43.58},
+  {e:"Vidri",p:19,prog:78.9,g:7.61,att:90.9,nps:100.00},
+  {e:"Integral",p:18,prog:86.9,g:7.59,att:90.4,nps:57.06},
+  {e:"Construmarket",p:17,prog:57.4,g:5.03,att:55.9,nps:63.35},
+  {e:"Freund",p:17,prog:37.0,g:3.57,att:51.8,nps:58.00},
+  {e:"Impressa Repuestos",p:17,prog:78.3,g:6.57,att:76.5,nps:35.58},
+  {e:"ASESUISA",p:16,prog:54.5,g:5.14,att:70.1,nps:57.69},
+  {e:"Banco Cuscatlan",p:16,prog:85.4,g:7.51,att:82.6,nps:72.44},
+  {e:"Excelergy",p:16,prog:75.5,g:6.57,att:86.8,nps:79.00},
+  {e:"Foundever",p:16,prog:76.2,g:7.13,att:22.3,nps:29.36},
+  {e:"Meliora",p:15,prog:77.6,g:7.53,att:81.6,nps:59.73},
+  {e:"CUBO",p:14,prog:58.0,g:5.29,att:32.7,nps:26.64},
+  {e:"Banco Agrícola",p:13,prog:58.2,g:5.51,att:59.2,nps:45.92},
+  {e:"Outsourcing Services International",p:13,prog:97.4,g:8.42,att:89.9,nps:56.54},
+  {e:"Telus Digital",p:13,prog:70.4,g:5.79,att:77.5,nps:63.69},
+  {e:"Applaudo",p:12,prog:59.2,g:5.72,att:43.3,nps:53.27},
+  {e:"Digicel",p:12,prog:92.6,g:8.89,att:79.6,nps:59.33},
+  {e:"EDESAL",p:12,prog:61.8,g:5.62,att:75.7,nps:79.00},
+  {e:"Aeroman",p:11,prog:84.5,g:8.38,att:8.9,nps:17.55},
+  {e:"Aldeas Infantiles SOS",p:11,prog:90.1,g:8.69,att:38.5,nps:25.00},
+  {e:"INABVE",p:11,prog:70.9,g:6.55,att:75.2,nps:49.64},
+  {e:"ABANK",p:10,prog:99.3,g:9.13,att:90.9,nps:40.00},
+  {e:"Ancalmo",p:10,prog:52.5,g:4.90,att:54.7,nps:61.50},
+  {e:"Inversiones Morazán S.A. DE C.V.",p:10,prog:60.3,g:6.25,att:82.2,nps:46.90},
+  {e:"PBS",p:10,prog:48.3,g:4.63,att:31.8,nps:32.50},
+  {e:"Compañía Azucarera Salvadoreña",p:9,prog:0.0,g:0.54,att:16.8,nps:54.56},
+  {e:"DGPC",p:9,prog:54.4,g:5.08,att:65.9,nps:38.13},
+  {e:"FUSAL",p:9,prog:87.6,g:7.81,att:85.3,nps:23.33},
+  {e:"Movistar",p:9,prog:82.3,g:8.21,att:22.0,nps:16.67},
+  {e:"COMISION NACIONAL DE LA MICRO Y PEQUEÑA EMPRESA",p:8,prog:58.9,g:5.89,att:0.0,nps:57.00},
+  {e:"Magna SV",p:8,prog:85.1,g:8.51,att:43.8,nps:61.00},
+  {e:"Super Repuestos",p:8,prog:96.5,g:8.43,att:90.6,nps:61.88},
+  {e:"Ábaco Financial",p:8,prog:53.8,g:5.38,att:35.4,nps:71.00},
+  {e:"JOMI",p:7,prog:86.9,g:8.57,att:70.6,nps:70.29},
+  {e:"LLAO LLAO EL SALVADOR, S.A DE CV",p:7,prog:97.4,g:9.36,att:91.1,nps:53.00},
+  {e:"Aeropost",p:6,prog:69.7,g:6.81,att:49.7,nps:42.00},
+  {e:"Cikume Software",p:6,prog:66.0,g:6.50,att:21.0,nps:27.67},
+  {e:"PYRUS",p:6,prog:100.0,g:8.90,att:96.2,nps:31.33},
+  {e:"Propi Tech",p:6,prog:98.5,g:9.85,att:44.5,nps:61.00},
+  {e:"Unicomer",p:6,prog:75.7,g:6.16,att:78.5,nps:53.17},
+  {e:"Universidad de Oriente",p:6,prog:68.0,g:6.34,att:72.3,nps:62.83},
+  {e:"Assa",p:5,prog:43.0,g:2.26,att:48.8,nps:71.20},
+  {e:"C. Imberton",p:5,prog:32.6,g:2.92,att:67.8,nps:52.00},
+  {e:"DINAC",p:5,prog:97.2,g:7.73,att:95.2,nps:63.00},
+  {e:"ITProject41",p:5,prog:89.2,g:8.65,att:75.0,nps:47.20},
+  {e:"La Factoría Ciudadana",p:5,prog:97.4,g:9.74,att:0.0,nps:25.00},
+  {e:"Legalitika",p:5,prog:100.0,g:2.00,att:80.0,nps:61.00},
+  {e:"Lotería Nacional de Beneficencia",p:5,prog:93.0,g:9.30,att:80.0,nps:71.00},
+  {e:"RGD FOOD SERVICES, S.A DE CV",p:5,prog:62.4,g:6.24,att:70.0,nps:52.00},
+  {e:"Tecniseguros",p:5,prog:75.0,g:5.64,att:58.8,nps:44.60},
+  {e:"Tek-Experts",p:5,prog:75.0,g:5.99,att:53.2,nps:58.40},
+  {e:"AFP Crecer",p:4,prog:12.8,g:1.10,att:17.5,nps:40.67},
+  {e:"BELCORP EL SALVADOR S.A DE C.V",p:4,prog:72.0,g:7.20,att:80.0,nps:47.50},
+  {e:"Bocadeli",p:4,prog:50.0,g:2.43,att:25.0,nps:52.25},
+  {e:"CAJA DE CREDITO DE ZACATECOLUCA",p:4,prog:53.5,g:5.35,att:87.5,nps:52.00},
+  {e:"CBC",p:4,prog:50.0,g:4.81,att:48.5,nps:66.00},
+  {e:"ConTextos",p:4,prog:48.3,g:4.60,att:41.3,nps:59.00},
+  {e:"GPS Tecnología",p:4,prog:81.5,g:7.82,att:99.3,nps:4.00},
+  {e:"Procuraduria General de la Republica",p:4,prog:0.0,g:0.29,att:16.5,nps:65.00},
+  {e:"Teletón",p:4,prog:85.5,g:8.55,att:16.8,nps:null},
+  {e:"UCA",p:4,prog:73.5,g:7.17,att:38.3,nps:42.25},
+  {e:"UNIMER",p:4,prog:95.3,g:8.91,att:96.0,nps:4.00},
+  {e:"Universidad Dr. José Matías Delgado",p:4,prog:78.5,g:7.85,att:50.0,nps:61.00},
+  {e:"World Vision El Salvador",p:4,prog:98.8,g:8.39,att:92.5,nps:59.00},
+  {e:"ASA",p:3,prog:100.0,g:10.00,att:100.0,nps:52.00},
+  {e:"Aeromantenimiento SA",p:3,prog:83.3,g:7.86,att:79.7,nps:60.00},
+  {e:"Alcaldia Municipal de La Libertad Oeste",p:3,prog:57.3,g:6.26,att:68.3,nps:58.33},
+  {e:"CENTA",p:3,prog:100.0,g:8.55,att:99.3,nps:18.67},
+  {e:"Comersal",p:3,prog:89.3,g:8.61,att:78.3,nps:63.00},
+  {e:"DIANA",p:3,prog:66.7,g:6.67,att:17.0,nps:43.33},
+  {e:"Grupo CASSA",p:3,prog:60.7,g:4.89,att:57.7,nps:48.00},
+  {e:"KEY institute",p:3,prog:0.0,g:0.00,att:28.0,nps:65.00},
+  {e:"Novex",p:3,prog:41.7,g:4.83,att:41.7,nps:100.00},
+  {e:"Publimovil",p:3,prog:93.0,g:3.70,att:58.0,nps:74.33},
+  {e:"Óptima Consultores",p:3,prog:33.3,g:3.32,att:58.7,nps:71.00},
+  {e:"Coderland",p:14,prog:90.5,g:9.5,att:90.0,nps:null},
+  {e:"DISAGRO",p:2,prog:90.5,g:9.05,att:0.0,nps:9.00},
+  {e:"Fruto Infinito",p:2,prog:87.0,g:6.09,att:87.0,nps:48.50},
+  {e:"Grupo Paill",p:2,prog:3.5,g:0.00,att:29.5,nps:31.50},
+  {e:"Grupo Roble",p:2,prog:68.0,g:7.46,att:94.0,nps:48.00},
+  {e:"ITCHA-ÁGAPE",p:2,prog:100.0,g:9.56,att:100.0,nps:83.00},
+  {e:"Innowatt Energy",p:2,prog:0.0,g:0.00,att:3.0,nps:79.00},
+  {e:"MC Logística",p:2,prog:75.0,g:6.00,att:85.5,nps:48.00},
+  {e:"Oportunidades",p:2,prog:5.5,g:0.55,att:27.0,nps:63.50},
+  {e:"PROSEGUR",p:2,prog:50.0,g:4.81,att:63.0,nps:43.50},
+  {e:"RIA",p:2,prog:36.0,g:5.06,att:71.5,nps:58.00},
+  {e:"Seguros Protege",p:2,prog:99.0,g:9.36,att:98.0,nps:85.00},
+  {e:"Vitrinea",p:2,prog:46.5,g:4.65,att:52.5,nps:56.50},
+  {e:"ACODES SA de CV",p:1,prog:100.0,g:8.71,att:96.0,nps:59.00},
+  {e:"AFP Confia",p:1,prog:95.0,g:8.79,att:94.0,nps:59.00},
+  {e:"AMP",p:1,prog:100.0,g:9.92,att:94.0,nps:44.00},
+  {e:"ARCH LATAM",p:1,prog:0.0,g:0.38,att:14.0,nps:55.00},
+  {e:"AVENCOR SA DE CV",p:1,prog:100.0,g:10.00,att:50.0,nps:52.00},
+  {e:"Almacenes Siman",p:1,prog:89.0,g:8.53,att:96.0,nps:59.00},
+  {e:"American College",p:1,prog:0.0,g:0.00,att:20.0,nps:7.00},
+  {e:"Asociación Escuela Americana",p:0,prog:null,g:null,att:null,nps:null},
+  {e:"Atento",p:1,prog:0.0,g:0.77,att:27.0,nps:66.00},
+  {e:"Autoridad de Aviación Civil",p:1,prog:100.0,g:9.80,att:98.0,nps:66.00},
+  {e:"Banco Davivienda",p:1,prog:100.0,g:7.65,att:94.0,nps:59.00},
+  {e:"CEK de Centroamérica",p:1,prog:0.0,g:0.00,att:50.0,nps:52.00},
+  {e:"Caja de Credito de Concepcion Batres",p:1,prog:97.0,g:9.25,att:100.0,nps:83.00},
+  {e:"Chivo SA de CV",p:1,prog:62.0,g:5.92,att:100.0,nps:56.00},
+  {e:"Cognizant El Salvador, SA de CV",p:1,prog:100.0,g:8.36,att:98.0,nps:66.00},
+  {e:"Colegio Don Bosco",p:1,prog:76.0,g:5.15,att:76.0,nps:55.00},
+  {e:"Comercializadora Interamericana S.A. de C.V.",p:1,prog:48.0,g:5.00,att:85.0,nps:21.00},
+  {e:"Corporaciòn de la Pasion",p:1,prog:100.0,g:10.00,att:100.0,nps:59.00},
+  {e:"CrediTmax",p:1,prog:95.0,g:7.88,att:85.0,nps:59.00},
+  {e:"Crowley",p:1,prog:0.0,g:0.00,att:0.0,nps:48.00},
+  {e:"Dynamic Answering Services S.A. de C.V.",p:1,prog:99.0,g:9.90,att:50.0,nps:71.00},
+  {e:"EMKT Company",p:1,prog:0.0,g:0.00,att:11.0,nps:59.00},
+  {e:"EPA",p:1,prog:100.0,g:8.39,att:84.0,nps:55.00},
+  {e:"ESFE/AGAPE",p:1,prog:97.0,g:8.98,att:93.0,nps:83.00},
+  {e:"Echo Technologies",p:1,prog:100.0,g:9.73,att:100.0,nps:83.00},
+  {e:"Ethnix group",p:1,prog:98.0,g:9.80,att:100.0,nps:71.00},
+  {e:"FEDEMICRO SA DE CV",p:1,prog:100.0,g:9.50,att:87.0,nps:55.00},
+  {e:"Federación Luterana Mundial",p:1,prog:100.0,g:9.53,att:98.0,nps:48.00},
+  {e:"Fusades",p:1,prog:0.0,g:0.00,att:50.0,nps:52.00},
+  {e:"Grupo Ternova",p:1,prog:0.0,g:0.00,att:15.0,nps:59.00},
+  {e:"INDUSTRIAS LAFORD, S.A. DE C.V.",p:1,prog:100.0,g:9.70,att:97.0,nps:89.00},
+  {e:"INNOVACIONES VETERINARIAS SA DE CV",p:1,prog:100.0,g:10.00,att:0.0,nps:32.00},
+  {e:"Jobbi",p:1,prog:100.0,g:9.07,att:94.0,nps:44.00},
+  {e:"LABORATORIOS S Y M SA DE CV",p:1,prog:70.0,g:null,att:0.0,nps:71.00},
+  {e:"La Constancia",p:1,prog:34.0,g:3.03,att:70.0,nps:83.00},
+  {e:"Leal",p:1,prog:62.0,g:6.33,att:98.0,nps:56.00},
+  {e:"MAPFRE",p:1,prog:0.0,g:0.79,att:23.0,nps:83.00},
+  {e:"MINED",p:1,prog:63.0,g:9.88,att:100.0,nps:null},
+  {e:"MONIFAI",p:1,prog:100.0,g:9.33,att:88.0,nps:21.00},
+  {e:"OE System",p:1,prog:14.0,g:0.00,att:80.0,nps:75.00},
+  {e:"ONG - Servicio Social Pasionista SSPAS",p:1,prog:0.0,g:0.00,att:17.0,nps:75.00},
+  {e:"ORION, S.A. de C.V.",p:1,prog:100.0,g:9.55,att:96.0,nps:66.00},
+  {e:"PRODUCTOS ATLAS",p:1,prog:100.0,g:8.42,att:90.0,nps:59.00},
+  {e:"PROINELCA LATAM",p:1,prog:100.0,g:8.24,att:76.0,nps:75.00},
+  {e:"Plastico Industriales",p:1,prog:5.0,g:0.00,att:12.0,nps:38.00},
+  {e:"Project Management de Centroamérica S.A. de C.V.",p:1,prog:100.0,g:10.00,att:94.0,nps:59.00},
+  {e:"RIVERA HARROUCH SA DE CV",p:1,prog:0.0,g:0.00,att:70.0,nps:48.00},
+  {e:"RNPN",p:1,prog:0.0,g:0.00,att:0.0,nps:71.00},
+  {e:"RSM",p:1,prog:100.0,g:9.42,att:94.0,nps:38.00},
+  {e:"Secretaría de Cultura de San Salvador",p:1,prog:100.0,g:9.64,att:96.0,nps:66.00},
+  {e:"Servicios financieros S.A. de C.V.",p:1,prog:100.0,g:7.92,att:85.0,nps:59.00},
+  {e:"Soluciones Integrales y Consultoría",p:1,prog:17.0,g:1.02,att:21.0,nps:55.00},
+  {e:"Superintendencia de Regulación Sanitaria",p:1,prog:100.0,g:9.63,att:94.0,nps:38.00},
+  {e:"Sys Logística",p:1,prog:0.0,g:0.00,att:34.0,nps:75.00},
+  {e:"TRANSMARES SA DE CV",p:1,prog:24.0,g:2.40,att:0.0,nps:57.00},
+  {e:"UFG",p:1,prog:100.0,g:9.08,att:87.0,nps:55.00},
+  {e:"UNAB",p:1,prog:34.0,g:2.04,att:38.0,nps:55.00},
+  {e:"Universidad Francisco Gavidia",p:1,prog:0.0,g:0.00,att:0.0,nps:55.00},
+  {e:"Universidad Modular Abierta",p:1,prog:0.0,g:0.00,att:6.0,nps:66.00},
+  {e:"VALDEZ S.A DE S.V",p:1,prog:14.0,g:1.25,att:17.0,nps:21.00},
+  {e:"VEO",p:1,prog:51.0,g:5.10,att:50.0,nps:71.00},
+];
+
+const cSel=document.getElementById('cFilter');
+[...DATA].sort((a,b)=>a.e.localeCompare(b.e)).forEach(d=>{
+  if(d.p===0)return;
+  const o=document.createElement('option');o.value=d.e;o.textContent=d.e;cSel.appendChild(o);
+});
+
+const CH={};
+function kill(id){if(CH[id]){CH[id].destroy();delete CH[id];}}
+function filtered(){const v=cSel.value;return v==='all'?DATA.filter(x=>x.p>0):DATA.filter(d=>d.e===v);}
+
+function refresh(){
+  const d=filtered();
+  updateKPIs(d);buildDonut(d);buildHist(d);buildScatter(d);buildNPS(d);updateInsight(d);updateHighlight(d);
+}
+
+function wavg(arr,valFn,wFn){
+  let s=0,w=0;
+  arr.forEach(x=>{const v=valFn(x),wt=wFn(x);if(v!==null&&v!==undefined&&!isNaN(v)){s+=v*wt;w+=wt;}});
+  return w?s/w:null;
+}
+
+// ── Highlight ────────────────────────────────────────────────
+function chipClass(val,thresholds){
+  // thresholds: [green, yellow] values (higher=better)
+  if(val===null||val===undefined)return'hl-chip-purple';
+  if(val>=thresholds[0])return'hl-chip-green';
+  if(val>=thresholds[1])return'hl-chip-yellow';
+  return'hl-chip-red';
+}
+function progLabel(v){
+  if(v===null)return'—';
+  if(v>=90)return'Excelente';
+  if(v>=75)return'Bueno';
+  if(v>=50)return'En desarrollo';
+  return'Bajo';
+}
+function gradeLabel(v){
+  if(v===null)return'—';
+  if(v>=8)return'Destacado';
+  if(v>=6)return'Satisfactorio';
+  if(v>=4)return'Regular';
+  return'Bajo';
+}
+function attLabel(v){
+  if(v===null)return'—';
+  if(v>=80)return'Alta';
+  if(v>=60)return'Moderada';
+  if(v>=30)return'Baja';
+  return'Muy baja';
+}
+function npsLabel(v){
+  if(v===null)return null;
+  if(v>=70)return'NPS Muy alto';
+  if(v>=50)return'NPS Satisfactorio';
+  if(v>=30)return'NPS Moderado';
+  return'NPS Bajo';
+}
+
+function updateHighlight(d){
+  const box=document.getElementById('hlBox');
+  const isAll=cSel.value==='all';
+
+  if(isAll){
+    const totalP=d.reduce((s,x)=>s+x.p,0);
+    const empCount=d.length;
+    const avgProg=wavg(d,x=>x.prog,x=>x.p);
+    const avgG=wavg(d,x=>(x.g!==null&&x.g<=10)?x.g:null,x=>x.p);
+    const avgAtt=wavg(d,x=>x.att,x=>x.p);
+    const totalBoots=d.reduce((s,x)=>s+(BOOTS[x.e]||0),0);
+    const topCos=d.filter(x=>x.prog!==null&&x.prog>=90).length;
+    const progC=chipClass(avgProg,[75,50]);
+    const gC=chipClass(avgG,[7,5]);
+    const attC=chipClass(avgAtt,[75,50]);
+    box.innerHTML=`
+      <div style="width:100%">
+        <div class="hl-title">✦ Resumen Global del Programa</div>
+      </div>
+      <div class="hl-chips">
+        <span class="hl-chip hl-chip-purple">👥 ${totalP.toLocaleString()} participantes en ${empCount} empresas</span>
+        <span class="hl-chip hl-chip-blue">🗂️ ${totalBoots} bootcamps totales</span>
+        <span class="hl-chip ${progC}">📈 Progreso promedio: ${avgProg!==null?avgProg.toFixed(1)+'%':'N/D'} · ${progLabel(avgProg)}</span>
+        <span class="hl-chip ${gC}">⭐ Nota promedio: ${avgG!==null?avgG.toFixed(2)+'/10':'N/D'} · ${gradeLabel(avgG)}</span>
+        <span class="hl-chip ${attC}">🎯 Asistencia promedio: ${avgAtt!==null?avgAtt.toFixed(1)+'%':'N/D'} · ${attLabel(avgAtt)}</span>
+        <span class="hl-chip hl-chip-green">🏆 ${topCos} empresa${topCos!==1?'s':''} con ≥90% de progreso</span>
+      </div>
+    `;
+  } else {
+    const co=d[0];
+    if(!co){box.innerHTML='';return;}
+    const bc=BOOTS[co.e]||1;
+    const progC=chipClass(co.prog,[75,50]);
+    const gC=chipClass(co.g,[7,5]);
+    const attC=chipClass(co.att,[75,50]);
+    const npsC=co.nps!==null?chipClass(co.nps,[70,50]):'hl-chip-purple';
+    const npsLbl=co.nps!==null?npsLabel(co.nps):'NPS pendiente';
+    let summary='';
+    const strengths=[],alerts=[];
+    if(co.prog!==null&&co.prog>=75)strengths.push(`progreso de <strong>${co.prog.toFixed(1)}%</strong>`);
+    else if(co.prog!==null)alerts.push(`progreso de <strong>${co.prog.toFixed(1)}%</strong> (puede mejorar)`);
+    if(co.g!==null&&co.g<=10&&co.g>=7)strengths.push(`nota promedio de <strong>${co.g.toFixed(2)}/10</strong>`);
+    else if(co.g!==null&&co.g<=10)alerts.push(`nota promedio de <strong>${co.g.toFixed(2)}/10</strong> (oportunidad de mejora)`);
+    if(co.att!==null&&co.att>=75)strengths.push(`asistencia del <strong>${co.att.toFixed(1)}%</strong>`);
+    else if(co.att!==null)alerts.push(`asistencia del <strong>${co.att.toFixed(1)}%</strong> (baja)`);
+    if(strengths.length)summary+=`<strong>${co.e}</strong> destaca con ${strengths.join(', ')}. `;
+    if(alerts.length)summary+=`Áreas de atención: ${alerts.join(', ')}.`;
+    if(!summary)summary=`Datos en proceso para <strong>${co.e}</strong>.`;
+
+    box.innerHTML=`
+      <div style="width:100%">
+        <div class="hl-title">✦ Resumen · ${co.e}</div>
+      </div>
+      <div class="hl-chips">
+        <span class="hl-chip hl-chip-purple">👥 ${co.p} participante${co.p!==1?'s':''}</span>
+        <span class="hl-chip hl-chip-blue">🗂️ ${bc} bootcamp${bc!==1?'s':''}</span>
+        <span class="hl-chip ${progC}">📈 ${co.prog!==null?co.prog.toFixed(1)+'%':'N/D'} progreso · ${progLabel(co.prog)}</span>
+        <span class="hl-chip ${gC}">⭐ ${co.g!==null&&co.g<=10?co.g.toFixed(2)+'/10':'N/D'} nota · ${gradeLabel(co.g!==null&&co.g<=10?co.g:null)}</span>
+        <span class="hl-chip ${attC}">🎯 ${co.att!==null?co.att.toFixed(1)+'%':'N/D'} asistencia · ${attLabel(co.att)}</span>
+        ${co.nps!==null?`<span class="hl-chip ${npsC}">😊 NPS ${co.nps.toFixed(1)} · ${npsLbl}</span>`:'<span class="hl-chip hl-chip-purple">😊 NPS pendiente</span>'}
+      </div>
+      <div class="hl-summary">${summary}</div>
+    `;
+  }
+}
+
+function updateKPIs(d){
+  const totalP=d.reduce((s,x)=>s+x.p,0);
+  const empCount=d.length;
+  const avgProg=wavg(d,x=>x.prog,x=>x.p);
+  const avgGrade=wavg(d,x=>(x.g!==null&&x.g<=10)?x.g:null,x=>x.p);
+  const avgAtt=wavg(d,x=>x.att,x=>x.p);
+  const isAll=cSel.value==='all';
+  const totalBoots=isAll?d.reduce((s,x)=>s+(BOOTS[x.e]||0),0):(BOOTS[d[0]?d[0].e:'']||'—');
+  document.getElementById('kTotal').textContent=totalP.toLocaleString();
+  document.getElementById('kEmpresas').textContent=empCount+' empresa'+(empCount!==1?'s':'');
+  document.getElementById('kBoots').textContent=totalBoots;
+  document.getElementById('kBootsSub').textContent=isAll?'↑ Total bootcamps':'↑ Bootcamp'+(totalBoots!==1?'s':'');
+  document.getElementById('kProg').textContent=avgProg!==null?avgProg.toFixed(1)+'%':'N/D';
+  document.getElementById('kScore').textContent=avgGrade!==null?avgGrade.toFixed(1)+'/10':'N/D';
+  document.getElementById('kAtt').textContent=avgAtt!==null?avgAtt.toFixed(1)+'%':'N/D';
+}
+
+function buildDonut(d){
+  kill('donut');
+  const buckets=[
+    {l:'90–100%',min:90,max:101,col:'rgba(168,85,247,.9)',bc:'#A855F7'},
+    {l:'75–90%',min:75,max:90,col:'rgba(59,130,246,.8)',bc:'#3b82f6'},
+    {l:'50–75%',min:50,max:75,col:'rgba(234,179,8,.7)',bc:'#eab308'},
+    {l:'0–50%',min:0,max:50,col:'rgba(239,68,68,.65)',bc:'#ef4444'},
+  ];
+  const valid=d.filter(x=>x.prog!==null);
+  const counts=buckets.map(b=>valid.filter(x=>x.prog>=b.min&&x.prog<b.max).length);
+  const total=counts.reduce((s,c)=>s+c,0);
+  const topPct=total?Math.round(counts[0]/total*100):0;
+  const ctx=document.getElementById('cDonut').getContext('2d');
+  CH.donut=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:buckets.map(b=>b.l),datasets:[{data:counts,backgroundColor:buckets.map(b=>b.col),borderColor:buckets.map(b=>b.bc),borderWidth:2,hoverOffset:6}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'72%',
+      plugins:{legend:{position:'bottom',labels:{color:'#A1A1AA',font:{family:'Inter',size:11},padding:14,boxWidth:10,borderRadius:3}},
+        tooltip:{backgroundColor:'#1a0f2e',titleColor:'#A855F7',bodyColor:'#fff',padding:10,cornerRadius:8,
+          callbacks:{label:c=>` ${c.label}: ${c.raw} empresa${c.raw!==1?'s':''} (${total?Math.round(c.raw/total*100):0}%)`}}},
+      animation:{animateRotate:true,duration:900}},
+    plugins:[{id:'ct',afterDraw(ch){
+      const{ctx:c,chartArea:{width:w,height:h,left:l,top:t}}=ch;
+      const cx=l+w/2,cy=t+h/2;
+      c.save();
+      c.font='bold 1.9rem Poppins,sans-serif';c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+      c.fillText(topPct+'%',cx,cy-10);
+      c.font='500 .65rem Inter,sans-serif';c.fillStyle='#A1A1AA';
+      c.fillText('≥90% progreso',cx,cy+14);c.restore();
+    }}]
+  });
+}
+
+function buildHist(d){
+  kill('hist');
+  const grades=d.filter(x=>x.g!==null&&x.g<=10).map(x=>x.g);
+  const bins=[{l:'0–2',a:0,b:2},{l:'2–4',a:2,b:4},{l:'4–6',a:4,b:6},{l:'6–7',a:6,b:7},{l:'7–8',a:7,b:8},{l:'8–10',a:8,b:10.01}];
+  const counts=bins.map(b=>grades.filter(n=>n>=b.a&&n<b.b).length);
+  const ctx=document.getElementById('cHist').getContext('2d');
+  const g=ctx.createLinearGradient(0,0,0,260);
+  g.addColorStop(0,'rgba(168,85,247,.92)');g.addColorStop(1,'rgba(106,0,255,.2)');
+  CH.hist=new Chart(ctx,{
+    type:'bar',
+    data:{labels:bins.map(b=>b.l),datasets:[{label:'Empresas',data:counts,backgroundColor:g,borderColor:'#A855F7',borderWidth:1,borderRadius:8,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a0f2e',titleColor:'#A855F7',bodyColor:'#fff',padding:10,cornerRadius:8,callbacks:{label:c=>` ${c.raw} empresa${c.raw!==1?'s':''}`}}},
+      scales:{x:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#A1A1AA',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#A1A1AA',stepSize:1,font:{size:11}},beginAtZero:true}},
+      animation:{duration:900}}
+  });
+}
+
+function buildScatter(d){
+  kill('scat');
+  const pts=d.filter(x=>x.prog!==null&&x.att!==null&&x.p>0).map(x=>({x:x.att,y:x.prog,label:x.e,size:Math.max(4,Math.min(14,x.p*0.5))}));
+  const ctx=document.getElementById('cScatter').getContext('2d');
+  CH.scat=new Chart(ctx,{
+    type:'scatter',
+    data:{datasets:[{label:'Empresa',data:pts,backgroundColor:'rgba(168,85,247,.65)',borderColor:'#A855F7',borderWidth:1.2,
+      pointRadius:pts.map(p=>p.size),pointHoverRadius:pts.map(p=>p.size+3)}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{backgroundColor:'#1a0f2e',titleColor:'#A855F7',bodyColor:'#fff',padding:10,cornerRadius:8,
+        callbacks:{title:c=>c[0].raw.label,label:c=>` Asistencia: ${c.parsed.x.toFixed(1)}%  ·  Progreso: ${c.parsed.y.toFixed(1)}%`}}},
+      scales:{
+        x:{title:{display:true,text:'Asistencia promedio (%)',color:'#A1A1AA',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#A1A1AA',font:{size:11}},min:0,max:105},
+        y:{title:{display:true,text:'Progreso promedio (%)',color:'#A1A1AA',font:{size:11}},grid:{color:'rgba(255,255,255,.04)'},ticks:{color:'#A1A1AA',font:{size:11}},min:0,max:105}},
+      animation:{duration:900}}
+  });
+}
+
+function nikoColor(v){
+  if(v===null)return'#A855F7';
+  if(v>=70)return'#22c55e';
+  if(v>=50)return'#eab308';
+  if(v>=30)return'#f97316';
+  return'#ef4444';
+}
+function nikoLabel(v){
+  if(v===null)return'—';
+  if(v>=70)return'😄 Muy satisfecho';
+  if(v>=50)return'🙂 Satisfecho';
+  if(v>=30)return'😐 Moderado';
+  return'😟 Bajo';
+}
+
+function buildNPS(d){
+  const isAll=cSel.value==='all';
+  const sub=document.getElementById('npsCardSub');
+  const body=document.getElementById('npsBody');
+
+  if(isAll){
+    sub.textContent='Net Promoter Score Global Kodigo · 2025';
+    const withNps=d.filter(x=>x.nps!==null);
+    const avgNiko=withNps.length?(withNps.reduce((s,x)=>s+x.nps,0)/withNps.length):null;
+    const bars=[
+      {l:'Promotores',c:'2,247',pct:66,col:'#22c55e'},
+      {l:'Pasivos',c:'769',pct:23,col:'#eab308'},
+      {l:'Detractores',c:'376',pct:11,col:'#ef4444'},
+    ];
+    body.innerHTML=`
+      <div class="nps-big"><div class="nps-num">55</div><div class="nps-lbl">Net Promoter Score</div></div>
+      <div class="nps-rows">${bars.map(b=>`
+        <div class="nps-row">
+          <div class="nps-rl">${b.l}</div>
+          <div class="nps-track"><div class="nps-fill" style="width:${b.pct}%;background:${b.col}"></div></div>
+          <div class="nps-pct" style="color:${b.col}">${b.pct}%</div>
+        </div>
+        <div class="nps-cnt">${b.c} respuestas</div>`).join('')}
+      </div>
+      ${avgNiko!==null?`
+      <div style="margin-top:18px;padding:12px 16px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:10px">
+        <div>
+          <div style="font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--p3);margin-bottom:2px">NPS Promedio Global</div>
+          <div style="font-size:.76rem;color:rgba(255,255,255,.7)">Basado en ${withNps.length} empresas con datos</div>
+        </div>
+        <div style="font-family:'Poppins',sans-serif;font-size:1.8rem;font-weight:800;color:${nikoColor(avgNiko)}">${avgNiko.toFixed(1)}</div>
+      </div>`:''}
+      <div style="margin-top:14px;padding:14px 16px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22);border-radius:12px">
+        <div style="font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--p3);margin-bottom:6px">✦ Compromiso 2026</div>
+        <p style="font-size:.78rem;line-height:1.6;color:rgba(255,255,255,.75)">El NPS mostrado refleja el resultado global de Kodigo en <strong style="color:#fff">2025</strong>. Para 2026, estamos integrando activamente la voz de promotores, pasivos y detractores para elevar aún más la experiencia de cada colaborador.</p>
+      </div>`;
+  } else {
+    const co=d[0];
+    const nv=co?co.nps:null;
+    sub.textContent=`NPS Score · ${co?co.e:''}`;
+
+    if(nv===null){
+      body.innerHTML=`
+        <div class="niko-open">
+          <div class="niko-open-ico">📋</div>
+          <div class="niko-open-title">NPS abierta</div>
+          <div class="niko-open-sub">El bootcamp de esta empresa está actualmente <strong style="color:#fff">en curso</strong>. Los datos de satisfacción estarán disponibles una vez finalice el programa.</div>
+          <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(168,85,247,.15);border:1px solid rgba(168,85,247,.35);color:var(--p3);padding:6px 14px;border-radius:100px;font-size:.72rem;font-weight:700;letter-spacing:1px;margin-top:4px">⏳ Encuesta pendiente</div>
+        </div>`;
+    } else {
+      const col=nikoColor(nv);
+      const lbl=nikoLabel(nv);
+      body.innerHTML=`
+        <div class="niko-wrap">
+          <div class="niko-score-block">
+            <div class="niko-big" style="color:${col}">${nv.toFixed(2)}</div>
+            <div class="niko-lbl">NPS Score · escala 0 – 100</div>
+          </div>
+          <div class="niko-bar-wrap">
+            <div class="niko-bar-track">
+              <div class="niko-bar-fill" style="width:${nv}%;background:linear-gradient(90deg,${col}99,${col})"></div>
+            </div>
+            <div class="niko-range"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-top:4px">
+            <div style="font-size:.8rem;color:var(--txt2)">Nivel de satisfacción</div>
+            <div style="font-size:.82rem;font-weight:700;color:${col}">${lbl}</div>
+          </div>
+          <div style="padding:12px 16px;background:rgba(168,85,247,.08);border:1px solid rgba(168,85,247,.22);border-radius:12px">
+            <div style="font-size:.7rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--p3);margin-bottom:4px">✦ Sobre NPS</div>
+            <p style="font-size:.76rem;line-height:1.6;color:rgba(255,255,255,.7)">El NPS mide el <strong style="color:#fff">bienestar y satisfacción diaria</strong> del colaborador durante el bootcamp. Scores ≥70 reflejan alta motivación y experiencia positiva.</p>
+          </div>
+        </div>`;
+    }
+  }
+}
+
+function updateInsight(d){
+  const avgProg=wavg(d,x=>x.prog,x=>x.p);
+  const hiAtt=d.filter(x=>x.att!==null&&x.att>=75&&x.prog!==null);
+  const avgProgHiAtt=wavg(hiAtt,x=>x.prog,x=>x.p);
+  const topCo=d.filter(x=>x.prog!==null&&x.g!==null&&x.g<=10&&x.prog>=90).sort((a,b)=>b.g-a.g);
+  document.getElementById('insImp').textContent=avgProg!==null?avgProg.toFixed(1)+'%':'—';
+  document.getElementById('insTxt').innerHTML=
+    `El progreso promedio global de los participantes es <span class="ins-hl">${avgProg!==null?avgProg.toFixed(1)+'%':'N/D'}</span> en todos los bootcamps activos. `+
+    (avgProgHiAtt!==null?`Las empresas con <span class="ins-hl">75%+ de asistencia</span> alcanzan un progreso promedio de <span class="ins-hl">${avgProgHiAtt.toFixed(1)}%</span>, confirmando que la asistencia es el predictor más poderoso del avance. `:'')+
+    (topCo.length?`<br><br>Empresas con ≥90% de progreso y nota destacada incluyen <span class="ins-hl">${topCo.slice(0,3).map(x=>x.e).join(', ')}</span>.`:'')+
+    '<br><br><strong>Kodigo convierte el compromiso de tus colaboradores en competencias digitales reales y medibles.</strong>';
+}
+
+refresh();
+
+// ── Export ──────────────────────────────────────────────────────
+const GRAD_PATCHES=[
+  {sel:'.grd',color:'#ffffff'},
+  {sel:'.kpi-val',color:'#ffffff'},
+  {sel:'.nps-num',color:'#A855F7'},
+  {sel:'.niko-big',color:'inherit'},
+  {sel:'.ins-big',color:'#ffffff'},
+  {sel:'.ins-hl',color:'#C084FC'},
+  {sel:'.logo-txt',color:'#ffffff'},
+];
+function patchGradients(){
+  const snaps=[];
+  GRAD_PATCHES.forEach(({sel,color})=>{
+    document.querySelectorAll(sel).forEach(el=>{
+      snaps.push({el,bg:el.style.background,wbgc:el.style.webkitBackgroundClip,bgc:el.style.backgroundClip,wf:el.style.webkitTextFillColor,cl:el.style.color});
+      el.style.background='none';el.style.webkitBackgroundClip='unset';
+      el.style.backgroundClip='unset';el.style.webkitTextFillColor=color;el.style.color=color;
+    });
+  });
+  return snaps;
+}
+function restoreGradients(snaps){
+  snaps.forEach(({el,bg,wbgc,bgc,wf,cl})=>{
+    el.style.background=bg;el.style.webkitBackgroundClip=wbgc;
+    el.style.backgroundClip=bgc;el.style.webkitTextFillColor=wf;el.style.color=cl;
+  });
+}
+async function doExport(fmt){
+  const bp=document.getElementById('btnPng'),bd=document.getElementById('btnPdf');
+  bp.disabled=bd.disabled=true;
+  bp.textContent=fmt==='png'?'⏳ PNG…':'⬇ PNG';
+  bd.textContent=fmt==='pdf'?'⏳ PDF…':'⬇ PDF';
+  const snaps=patchGradients();
+  await new Promise(r=>setTimeout(r,80));
+  try{
+    const canvas=await html2canvas(document.getElementById('dash'),{scale:2,useCORS:true,backgroundColor:'#05010A',logging:false});
+    restoreGradients(snaps);
+    if(fmt==='png'){
+      const a=document.createElement('a');a.download='kodigo-impact-report.png';a.href=canvas.toDataURL('image/png');a.click();
+    }else{
+      const{jsPDF}=window.jspdf;
+      const w=canvas.width/2,h=canvas.height/2;
+      const pdf=new jsPDF({orientation:w>h?'landscape':'portrait',unit:'px',format:[w,h],compress:true});
+      pdf.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,w,h);
+      pdf.save('kodigo-impact-report.pdf');
+    }
+  }catch(e){restoreGradients(snaps);alert('Error al exportar. Intenta de nuevo.');}
+  bp.disabled=bd.disabled=false;bp.textContent='⬇ PNG';bd.textContent='⬇ PDF';
+}
+</script>
+</body>
+</html>
